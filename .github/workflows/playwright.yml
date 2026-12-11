@@ -1,0 +1,73 @@
+name: playwright
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Target environment (defaults to the repository variable, then production)"
+        required: false
+  schedule:
+    - cron: "0 2 * * 1" # weekly cross-browser regression
+
+concurrency:
+  # One run at a time against production, never cancelling a run in progress.
+  group: playwright-production
+  cancel-in-progress: false
+
+env:
+  CI: "true"
+  BASE_URL: ${{ inputs.base_url || vars.BASE_URL }}
+  WORKERS: "1"
+  QA_USER_AGENT_SUFFIX: ${{ vars.QA_USER_AGENT_SUFFIX }}
+
+jobs:
+  smoke:
+    # Required check: no continue-on-error. A test that only passes on retry fails the run (failOnFlakyTests).
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint:patterns
+      - run: npx playwright install --with-deps chromium
+      # Chromium runs headed (see playwright.config.ts), so it needs a virtual display on Linux.
+      - run: xvfb-run --auto-servernum npx playwright test --project=chromium-desktop --grep @smoke
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-evidence
+          path: |
+            playwright-report/
+            test-results/
+            artifacts/
+          retention-days: 14
+
+  cross-browser-regression:
+    needs: smoke
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps
+      - run: xvfb-run --auto-servernum npx playwright test
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-evidence
+          path: |
+            playwright-report/
+            test-results/
+            artifacts/
+          retention-days: 14

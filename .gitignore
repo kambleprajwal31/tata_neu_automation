@@ -1,0 +1,14 @@
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+artifacts/
+
+# Local helper (do not publish)
+tataneu-local/
