@@ -94,6 +94,10 @@ export class NetworkMonitor {
     return this.pageErrorLog;
   }
 
+  get consoleErrors(): readonly PageDiagnostic[] {
+    return this.consoleErrorLog;
+  }
+
   async attachReport(testInfo: TestInfo): Promise<void> {
     const report = {
       criticalFailures: this.failureLog,

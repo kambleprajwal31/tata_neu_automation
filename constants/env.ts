@@ -14,3 +14,8 @@ export function resolveBaseUrl(raw: string | undefined = process.env.BASE_URL): 
 }
 
 export const DESKTOP_VIEWPORT = { width: 1440, height: 900 } as const;
+
+/** True when tests run against the local replay capture, which lacks SPA route payloads and emits known 404 noise. */
+export function isLocalBaseUrl(baseURL: string | undefined): boolean {
+  return baseURL !== undefined && new URL(baseURL).hostname === 'localhost';
+}

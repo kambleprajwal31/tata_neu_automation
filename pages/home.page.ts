@@ -12,6 +12,9 @@ export class HomePage {
   readonly appNudge: AppNudgeComponent;
   readonly mainLandmark: Locator;
   readonly heading: Locator;
+  readonly handpickedHeading: Locator;
+  readonly handpickedNext: Locator;
+  readonly handpickedPrev: Locator;
   /** The hero list is identified by its unique EXPLORE card, because the lists carry no accessible name. */
   private readonly heroList: Locator;
 
@@ -22,6 +25,9 @@ export class HomePage {
     this.appNudge = new AppNudgeComponent(page);
     this.mainLandmark = page.getByRole('main');
     this.heading = page.getByRole('heading', { level: 1 });
+    this.handpickedHeading = page.getByText('Handpicked for you', { exact: true });
+    this.handpickedNext = page.getByRole('button', { name: 'Next slide in Handpicked for you', exact: true });
+    this.handpickedPrev = page.getByRole('button', { name: 'Previous slide in Handpicked for you', exact: true });
     this.heroList = page
       .getByRole('list')
       .filter({ has: page.getByRole('link', { name: 'EXPLORE', exact: true }) });

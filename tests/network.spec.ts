@@ -1,4 +1,5 @@
 import { expect, test } from '../fixtures';
+import { isLocalBaseUrl } from '../constants/env';
 import { ANALYTICS_URL_PATTERN } from '../constants/hosts';
 import { TITLES } from '../constants/routes';
 
@@ -42,9 +43,11 @@ test.describe('Network resilience and failure detection', () => {
       tag: ['@regression', '@desktop', '@production-safe'],
       annotation: { type: 'requirement', description: 'REQ-HOME-012' },
     },
-    async ({ page, homePage, network }) => {
+    async ({ page, homePage, network, baseURL }) => {
+      // The local capture proxies images through /__h/<host>/... instead of the CDN host.
+      const imagePattern = isLocalBaseUrl(baseURL) ? '**/__h/ik.imagekit.io/**' : 'https://ik.imagekit.io/**';
       await network.step('Fail every first-party CDN image request', async () => {
-        await page.route('https://ik.imagekit.io/**', (route) => route.abort('failed'));
+        await page.route(imagePattern, (route) => route.abort('failed'));
       });
 
       await network.step('Open the homepage', async () => {
@@ -54,7 +57,7 @@ test.describe('Network resilience and failure detection', () => {
       await network.step('Verify the failures are reported with URL, type, reason and step', async () => {
         await expect.poll(() => network.criticalFailures.length).toBeGreaterThan(0);
         const [first] = network.criticalFailures;
-        expect(first?.url).toContain('https://ik.imagekit.io/');
+        expect(first?.url).toContain(isLocalBaseUrl(baseURL) ? '/__h/ik.imagekit.io/' : 'https://ik.imagekit.io/');
         expect(first?.url).not.toContain('?');
         expect(first?.resourceType).toBe('image');
         expect(first?.reason).toContain('ERR_FAILED');

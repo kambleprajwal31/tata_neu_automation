@@ -124,6 +124,8 @@ export async function collectInventory(page: Page): Promise<DiscoveryResult> {
         const text = clean(labelledBy.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? '').join(' '));
         if (text) return text;
       }
+      const innerLabel = clean(el.querySelector('[aria-label]')?.getAttribute('aria-label'));
+      if (innerLabel) return innerLabel;
       const text = clean(el.textContent);
       if (text) return text;
       const alt = clean(el.querySelector('img[alt]:not([alt=""])')?.getAttribute('alt'));

@@ -41,7 +41,9 @@ export function validateLinkDom(items: readonly InventoryItem[], siteHost: strin
       continue;
     }
     const url = new URL(href, `https://${siteHost}/`);
-    if (url.protocol !== 'https:') {
+    // The local replay capture rewrites same-origin hrefs to absolute http://localhost:3000 URLs.
+    const localHttp = siteHost.startsWith('localhost') && url.protocol === 'http:';
+    if (url.protocol !== 'https:' && !localHttp) {
       report(`unexpected protocol ${url.protocol}`);
       continue;
     }

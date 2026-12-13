@@ -6,11 +6,15 @@ export type NudgeOutcome = 'closed' | 'not-shown';
 export class AppNudgeComponent {
   readonly root: Locator;
   readonly closeButton: Locator;
+  readonly downloadText: Locator;
+  readonly qrImage: Locator;
 
   constructor(page: Page) {
     this.root = page.getByRole('banner', { name: 'App download nudge', exact: true });
     // The control is identified by its icon test id so the accessible-name check cannot depend on the name under test.
     this.closeButton = this.root.getByRole('button').filter({ has: page.getByTestId('neu-icon-close') });
+    this.downloadText = this.root.getByText('Download Tata Neu', { exact: true });
+    this.qrImage = this.root.locator('img');
   }
 
   /**

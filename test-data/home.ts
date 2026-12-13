@@ -11,18 +11,18 @@ export interface FooterGroup {
   readonly links: readonly LinkExpectation[];
 }
 
-/** REQ-HOME-005: desktop side navigation. Baseline observed 2026-11-30; every item must exist. */
+/** REQ-HOME-005: desktop side navigation. Baseline observed 2026-12-13; every item must exist. */
 export const SIDE_NAV_ITEMS: readonly LinkExpectation[] = [
   { name: 'Home', path: '/' },
   { name: 'More', path: '/categories' },
-  { name: 'Tata Neu Rewards', path: '/neupass' },
+  { name: 'Tata Neu Rewards', path: '/loyalty' },
   { name: 'NeuCard', path: '/v2/finance/creditcard/product-detail' },
   { name: 'Offers', path: '/offers/zone' },
 ];
 
 /** REQ-HOME-007: hero category cards. The personalised card is deliberately not listed. */
 export const HERO_CARDS: readonly LinkExpectation[] = [
-  { name: 'EXPLORE', path: '/neupass' },
+  { name: 'EXPLORE', path: '/loyalty' },
   { name: 'NeuCard', path: '/v2/finance/creditcard/product-detail' },
   { name: 'Electronics', path: '/native-electronics/slp' },
   { name: 'Finance', path: '/finance/home' },

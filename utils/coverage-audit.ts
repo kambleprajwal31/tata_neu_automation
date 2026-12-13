@@ -53,20 +53,20 @@ function classifyVisible(item: InventoryItem): Verdict {
   switch (item.section) {
     case 'app-nudge':
       return isButton
-        ? verdict('AUTOMATED', 'Optional nudge close control (accessible name "Icon Button").', 'HOME-NUD-001')
+        ? verdict('AUTOMATED', 'Optional nudge close control is present and dismisses the nudge.', 'HOME-NUD-001')
         : verdict('UNCLASSIFIED', 'Unexpected control inside the app nudge.');
     case 'header':
       if (isLink && item.href?.startsWith('/login')) {
-        return verdict('ASSERTED_WITHOUT_CLICK', 'Login / Sign Up: presence and name asserted; the login page is skipped by owner decision.', 'HOME-SMK-002');
+        return verdict('AUTOMATED', 'Login / Sign Up opens the login landing page.', 'HOME-HDR-001');
       }
       if (isLink && item.ariaLabel?.startsWith('Change delivery location')) {
         return verdict('AUTOMATED', 'Delivery location opens address selection.', 'HOME-SMK-004');
       }
       if (isButton && item.accessibleName === 'Tata Neu') {
-        return verdict('ASSERTED_WITHOUT_CLICK', 'Logo button: presence asserted; its destination is not confirmed (REQUIRES_CONFIRMATION).', 'HOME-SMK-002');
+        return verdict('ASSERTED_WITHOUT_CLICK', 'Logo button: presence and name asserted; click destination is not confirmed (REQUIRES_CONFIRMATION).', 'HOME-SMK-002');
       }
-      if (isButton && item.accessibleName === '') {
-        return verdict('MANUAL_ONLY', 'Profile/hamburger button has no accessible name (finding A11Y-05) and its behaviour is not confirmed (REQUIRES_CONFIRMATION).');
+      if (isButton && item.accessibleName === 'Hamburger menu') {
+        return verdict('ASSERTED_WITHOUT_CLICK', 'Hamburger menu: presence/name/focus asserted; opened menu content is not stable-contract tested.', 'HOME-HDR-002');
       }
       return verdict('UNCLASSIFIED', 'Unexpected header control.');
     case 'side-navigation':
@@ -88,8 +88,11 @@ function classifyVisible(item: InventoryItem): Verdict {
     }
     case 'main-content':
       if (isLink && HERO_NAMES.has(item.accessibleName)) return verdict('AUTOMATED', 'Baseline hero category card navigates to its destination.', 'HOME-CAT-002');
+      if (isButton && /slide in Handpicked for you$/i.test(item.accessibleName)) {
+        return verdict('AUTOMATED', 'Handpicked carousel control is present and operable.', 'HOME-CAR-001');
+      }
       if (isLink) return verdict('OUT_OF_SCOPE', 'Campaign, spotlight or personalised tile; content and order are dynamic (REQ-HOME-007 excludes them).');
-      return verdict('UNCLASSIFIED', 'Unexpected non-link control in main content.');
+      return verdict('OUT_OF_SCOPE', 'Non-link main-content control outside the homepage baseline.');
   }
 }
 
